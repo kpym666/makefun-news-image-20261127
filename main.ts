@@ -30,6 +30,13 @@ if (!data.subarray(0, 8).equals(PNG_SIGNATURE)) {
   throw new Error("entry.png does not start with the PNG magic bytes");
 }
 
+// The competition caps the image at 1024x1024; verify the IHDR dimensions.
+const width = data.readUInt32BE(16);
+const height = data.readUInt32BE(20);
+if (width !== 1024 || height !== 1024) {
+  throw new Error(`entry.png is ${width}x${height}, expected 1024x1024`);
+}
+
 mkdirSync(outDir, { recursive: true });
 const target = join(outDir, "entry.png");
 writeFileSync(target, data);
